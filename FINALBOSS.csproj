@@ -12,4 +12,14 @@
     <PackageReference Include="MySql.Data" Version="26.10.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="HotelSystem.Core\HotelSystem.Core.csproj" />
+    <ProjectReference Include="HotelSystem.Infrastructure\HotelSystem.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="HotelSystem.Core\**\*.cs" />
+    <Compile Remove="HotelSystem.Infrastructure\**\*.cs" />
+    <Compile Remove="HotelSystem.Tests\**\*.cs" />
+</ItemGroup>
+  
 </Project>
