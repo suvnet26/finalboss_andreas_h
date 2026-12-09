@@ -7,6 +7,6 @@ public class ReservationRoom
     public int RoomId { get; set; }
     public DateOnly ArrivalDate { get; set; }
     public DateOnly DepartureDate { get; set; }
-    public DateTime ActualArrivalDate { get; set; }
-    public DateTime ActualDepartureDate { get; set; }
+    public DateTime? ActualArrivalDate { get; set; }
+    public DateTime? ActualDepartureDate { get; set; }
 }
