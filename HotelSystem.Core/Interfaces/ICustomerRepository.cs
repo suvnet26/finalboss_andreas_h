@@ -7,8 +7,11 @@ public interface ICustomerRepository
     int AddCustomer(Customer customer);
 
     // method for retrieving a customer by their ID
-    Customer GetCustomerById(int customerId);
+    Customer? GetCustomerById(int customerId);
 
     // method for retrieving a customer by their email address
-    Customer GetCustomerByEmail(string email);
+    Customer? GetCustomerByEmail(string email);
+
+    // method for checking if a customer exists based on their email address
+    bool CustomerExists(string email);
 }
