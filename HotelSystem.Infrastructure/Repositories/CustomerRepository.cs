@@ -45,4 +45,13 @@ public class CustomerRepository : ICustomerRepository
         using var connection = new MySqlConnection(_connectionString);
         return connection.QuerySingleOrDefault<Customer>(sql, new { Email = email });
     }
+
+    // metod för att kolla om en kund finns baserat på deras email, returnar true om kunden finns, annars false
+    public bool CustomerExists(string email)
+    {
+        const string sql = "SELECT COUNT(1) FROM Customer WHERE Email = @Email;";
+        using var connection = new MySqlConnection(_connectionString);
+        int count = connection.QuerySingle<int>(sql, new { Email = email });
+        return count > 0;
+    }
 }
