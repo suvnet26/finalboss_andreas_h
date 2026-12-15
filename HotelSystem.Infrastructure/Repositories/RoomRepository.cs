@@ -15,7 +15,7 @@ public class RoomRepository : IRoomRepository
         _connectionString = connectionString;
     }
 
-    // Metod för att hämta tillgängliga rum
+    // metod för att hämta tillgängliga rum
     public List<Room> GetAvailableRooms(
         DateOnly arrivalDate,
         DateOnly departureDate)
@@ -54,4 +54,16 @@ public class RoomRepository : IRoomRepository
         using var connection = new MySqlConnection(_connectionString);
         return connection.QuerySingle<int>(sql, room);
     }
+
+    // metod för att aktivera eller inaktivera ett rum (true = aktiv, false = inaktiv)
+    public bool SetRoomActive(int roomId, bool isActive)
+    {
+        const string sql = "UPDATE Room SET IsActive = @IsActive WHERE Id = @RoomId;";
+
+        using var connection = new MySqlConnection(_connectionString);
+        int rowsAffected = connection.Execute(sql, new { RoomId = roomId, IsActive = isActive });
+
+        return rowsAffected > 0;
+    }
+    
 }
