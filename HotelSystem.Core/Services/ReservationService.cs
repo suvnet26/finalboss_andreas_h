@@ -21,13 +21,20 @@ public class ReservationService
         return false;
     }
 
-    /// method for checking if stay dates are valid (arrival date has to be before departure date)
+    // method for checking if stay dates are valid (arrival date has to be before departure date)
+    // also checks if arrival date is not in the past
     public void ValidateStayDates(DateTime arrivalDate, DateTime departureDate)
     {
         if (arrivalDate >= departureDate)
         {
             throw new ArgumentException("Departure date must be after arrival date.");
         }
+        
+        if (arrivalDate < DateTime.Today)
+        {
+            throw new ArgumentException("Arrival date cannot be in the past.");
+        }
+        
     }
 
     // method to check wether a room is available for the given dates
