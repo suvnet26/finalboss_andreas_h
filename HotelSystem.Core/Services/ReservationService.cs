@@ -111,4 +111,26 @@ public class ReservationService
     {
         return _reservationRepository.GetAllReservations();
     }
+
+    // metod för att checka in ett rum
+    public bool CheckInReservation(int reservationId)
+    {
+        var reservations = _reservationRepository.GetRoomsForReservation(reservationId);
+        if (reservations == null || reservations.Count == 0)
+        {
+            throw new ArgumentException("No rooms found for the given reservation ID.");
+        }
+
+        foreach (var reservationRoom in reservations)
+        {
+            if (reservationRoom.ArrivalDate > DateOnly.FromDateTime(DateTime.Now))
+            {
+                throw new ArgumentException("Cannot check in before the arrival date.");
+            } else if (reservationRoom.DepartureDate < DateOnly.FromDateTime(DateTime.Now))
+            {
+                throw new ArgumentException("Cannot check in after the departure date.");
+            }
+        }
+        return _reservationRepository.CheckInRoom(reservationId, DateTime.Now);
+    }
 }
