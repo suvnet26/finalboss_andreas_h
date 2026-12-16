@@ -133,4 +133,28 @@ public class ReservationService
         }
         return _reservationRepository.CheckInRoom(reservationId, DateTime.Now);
     }
+
+    // metod för att checka ut ett rum
+    public bool CheckOutReservation(int reservationId)
+    {
+        var reservations = _reservationRepository.GetRoomsForReservation(reservationId);
+        if (reservations == null || reservations.Count == 0)
+        {
+            throw new ArgumentException("No rooms found for the given reservation ID.");
+        }
+
+        foreach (var reservationRoom in reservations)
+        {
+            if (reservationRoom.ActualArrivalDate == null)
+            {
+                throw new ArgumentException("Cannot check out a room that hasn't been checked in.");
+            }
+
+            if (reservationRoom.DepartureDate < DateOnly.FromDateTime(DateTime.Now))
+            {
+                throw new ArgumentException("Cannot check out after the departure date.");
+            }
+        }
+        return _reservationRepository.CheckOutRoom(reservationId, DateTime.Now);
+    }
 }
