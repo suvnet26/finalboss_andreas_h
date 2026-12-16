@@ -11,4 +11,5 @@ public interface IReservationRepository
 
     bool CheckInRoom(int reservationId, DateTime actualArriveDate);
     bool CheckOutRoom(int reservationId, DateTime actualDepartureDate);
+    Reservation? GetReservationById(int reservationId);
 }

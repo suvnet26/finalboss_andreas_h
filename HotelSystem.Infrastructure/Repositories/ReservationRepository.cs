@@ -121,4 +121,12 @@ public class ReservationRepository : IReservationRepository
 
         return rowsAffected > 0;
     }
+
+    // metod för att hämta en reservation baserat på dess ID
+    public Reservation? GetReservationById(int reservationId)
+    {
+        const string sql = "SELECT * FROM Reservation WHERE Id = @ReservationId;";
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingleOrDefault<Reservation>(sql, new { ReservationId = reservationId });
+    }
 }
