@@ -105,4 +105,10 @@ public class ReservationService
     {
         return _reservationRepository.GetRoomsForReservation(reservationId);
     }
+
+    // metod för att hämta alla reservationer
+    public List<Reservation> GetAllReservations()
+    {
+        return _reservationRepository.GetAllReservations();
+    }
 }
