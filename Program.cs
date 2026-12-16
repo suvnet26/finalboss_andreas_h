@@ -1,6 +1,25 @@
-﻿while(true)
+﻿using HotelSystem.Core.Services;
+using HotelSystem.Infrastructure.Repositories;
+using HotelSystem.Core.Interfaces;
+using HotelSystem.Core.Models;
+using DotNetEnv;
+
+Env.Load();
+
+var connectionString =
+    Environment.GetEnvironmentVariable("HOTEL_DB_CONNECTION")
+    ?? throw new InvalidOperationException("Database connection string is missing.");
+
+
+var roomRepository = new RoomRepository(connectionString);
+var customerRepository = new CustomerRepository(connectionString);
+var reservationRepository = new ReservationRepository(connectionString);
+var reservationService = new ReservationService(roomRepository, reservationRepository);
+var customerService = new CustomerService(customerRepository);
+
+while(true)
 {
-    Console.WriteLine("Welcome to the Hotel Reservation System!");
+    Console.WriteLine("Welcome to the Hotel Management System!");
     List<string> mainOptions = new List<string>
     {
         "Create a new reservation",
@@ -19,7 +38,7 @@
     switch (Console.ReadKey(true).KeyChar.ToString())
     {
         case "1":
-            // logic to create a new reservation
+            CreateReservation(reservationService, customerService);
             break;
         case "2":
             // logic to view existing reservations
@@ -43,3 +62,175 @@
             break;
     }
 }
+
+// metod för att skapa en ny reservation
+void CreateReservation(ReservationService reservationService, CustomerService customerService)
+{
+
+    // ta emot arrivaldate och departuredate
+    // checka så att arrivaldate är före departuredate
+    Console.Write("Arrival date (yyyy-MM-dd): ");
+    if (!DateOnly.TryParse(Console.ReadLine(), out var arrivalDate))
+    {
+        Console.WriteLine("Invalid arrival date.");
+        return;
+    }
+
+    Console.Write("Departure date (yyyy-MM-dd): ");
+    if (!DateOnly.TryParse(Console.ReadLine(), out var departureDate))
+    {
+        Console.WriteLine("Invalid departure date.");
+        return;
+    }
+    try
+    {
+        reservationService.ValidateStayDates(arrivalDate, departureDate);
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+
+    // mer user input för antal gäster och kund email
+    Console.Write("Number of guests: ");
+    if (!int.TryParse(Console.ReadLine(), out var numOfGuests))
+    {
+        Console.WriteLine("Invalid number of guests.");
+        return;
+    }
+
+    Console.Write("Customer email: ");
+    var customerEmail = Console.ReadLine();
+
+    if (string.IsNullOrWhiteSpace(customerEmail))
+    {
+        Console.WriteLine("Customer email is required.");
+        return;
+    }
+
+    var customer = customerService.GetCustomerByEmail(customerEmail);
+    int customerId;
+
+    // om kunden inte finns, skapa en ny kund
+    // annars använd den befintliga kundens ID
+    if (customer == null)
+    {
+        Console.WriteLine("Customer not found, proceeding to registration.");
+        Console.Write("First name: ");
+        var firstName = Console.ReadLine();
+        Console.Write("Last name: ");
+        var lastName = Console.ReadLine();
+        Console.Write("Phone number: ");
+        var phoneNumber = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) || string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            Console.WriteLine("All fields are required for registration.");
+            return;
+        }
+        customerId = customerService.CreateCustomer(new Customer
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Email = customerEmail,
+            PhoneNumber = phoneNumber
+        });
+    } else {
+        customerId = customer.Id;
+    }
+
+    // hämta alla tillgängliga rum för de valda datumen
+    var availableRooms = reservationService.GetAvailableRooms(arrivalDate, departureDate);
+
+    if (availableRooms.Count == 0)
+    {
+        Console.WriteLine("No rooms are available for the selected dates.");
+        return;
+    }
+
+    Console.WriteLine("Available rooms:");
+    foreach (var room in availableRooms)
+    {
+        Console.WriteLine($"Room {room.RoomNumber}, Floor {room.Floor}");
+    }
+
+    // välja ett rum från listan med tillgängliga rum
+    Room? selectedRoom = null;
+    while (selectedRoom == null)
+    {
+        Console.Write("Enter the room number you want to reserve (0 to exit): ");
+        var input = Console.ReadLine()?.Trim();
+        foreach (var room in availableRooms)
+        {
+            if (room.RoomNumber == input)
+            {
+                selectedRoom = room;
+                break;
+            }
+        }
+        if (selectedRoom == null)
+        {
+            Console.WriteLine("Invalid room number. Please try again.");
+        }
+        if (input == "0")
+        {
+            Console.WriteLine("Exiting room selection.");
+            return;
+        }
+    }
+
+    Console.WriteLine($"Selected room(s): {selectedRoom.RoomNumber}, Floor: {selectedRoom.Floor}");
+    // lista med valda rum, just nu bara ett rum, men tanken är att utöka till flera rum senare
+    List<int> roomIds = new List<int> { selectedRoom.Id };
+
+    int reservationId;
+    // skapa reservationen och returnera reservationId
+    try
+    {
+        reservationId = reservationService.ReserveRoom(customerId, numOfGuests, arrivalDate, departureDate, roomIds);
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+
+    Console.WriteLine($"Reservation confirmed! Your reservation ID is {reservationId}.");
+    // printa kvittot
+    PrintReceipt(reservationId);
+
+}
+
+void PrintReceipt(int reservationId)
+{
+    var reservation = reservationRepository.GetReservationById(reservationId);
+    if (reservation == null)
+    {
+        Console.WriteLine("Reservation not found.");
+        return;
+    }
+
+    var customer = customerService.GetCustomerById(reservation.CustomerId);
+    if (customer == null)
+    {
+        Console.WriteLine("Customer not found.");
+        return;
+    }
+
+    Console.WriteLine("----- Reservation Receipt -----");
+    Console.WriteLine($"Reservation ID: {reservation.Id}");
+    Console.WriteLine($"Customer: {customer.FirstName} {customer.LastName}");
+    Console.WriteLine($"Email: {customer.Email}");
+    Console.WriteLine($"Phone: {customer.PhoneNumber}");
+    Console.WriteLine($"Number of Guests: {reservation.NumOfGuests}");
+    foreach (var reservationRoom in reservationService.GetReservationRooms(reservationId))
+{
+    Console.WriteLine($"Arrival: {reservationRoom.ArrivalDate:d}");
+    Console.WriteLine($"Departure: {reservationRoom.DepartureDate:d}");
+}
+    Console.WriteLine($"Total Price: ${reservation.TotalPrice:F2}");
+    Console.WriteLine("-------------------------------");
+}
+
+
