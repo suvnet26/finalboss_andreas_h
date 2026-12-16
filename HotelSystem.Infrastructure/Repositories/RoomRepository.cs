@@ -66,4 +66,36 @@ public class RoomRepository : IRoomRepository
         return rowsAffected > 0;
     }
     
+    // metod för att hämta capacity för ett specifikt rum
+    public int GetRoomCapacity(int roomId)
+    {
+        const string sql = "SELECT Capacity FROM RoomType WHERE Id = (SELECT RoomTypeId FROM Room WHERE Id = @RoomId);";
+
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingle<int>(sql, new { RoomId = roomId });
+    }
+
+    // metod för att hämta pris per natt för ett specifikt rum
+    public decimal GetPricePerNight(int roomId)
+    {
+        const string sql = """
+            SELECT rt.PricePerNight
+            FROM Room r
+            JOIN RoomType rt ON rt.Id = r.RoomTypeId
+            WHERE r.Id = @RoomId;
+            """;
+
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingle<decimal>(sql, new { RoomId = roomId });
+    }
+
+    // metod för att hämta ett rum baserat på ID
+    public Room GetRoomById(int roomId)
+    {
+        const string sql = "SELECT Id, RoomNumber, Floor, IsActive, RoomTypeId FROM Room WHERE Id = @RoomId;";
+
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingle<Room>(sql, new { RoomId = roomId });
+    }
+
 }
