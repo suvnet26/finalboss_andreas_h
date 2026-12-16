@@ -99,4 +99,10 @@ public class ReservationService
         
         return reservationId;
     }
+
+    // metod för att hämta alla rum som är kopplade till en viss reservation
+    public List<ReservationRoom> GetReservationRooms(int reservationId)
+    {
+        return _reservationRepository.GetRoomsForReservation(reservationId);
+    }
 }
