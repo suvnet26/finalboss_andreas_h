@@ -24,6 +24,7 @@ while(true)
     {
         "Create a new reservation",
         "View existing reservations",
+        "Check in or check out a reservation",
         "Cancel a reservation",
         "Manage rooms and room types",
         "Leave a review",
@@ -41,18 +42,22 @@ while(true)
             CreateReservation(reservationService, customerService);
             break;
         case "2":
-            // logic to view existing reservations
+            // logik för att visa alla reservationer
+            ViewReservations(reservationService);
             break;
         case "3":
-            // logic to cancel a reservation
+            // logic to check in or check out a reservation
             break;
         case "4":
-            // logic to manage rooms and room types
+            // logik för att avboka
             break;
         case "5":
-            // logic to leave a review
+            // logik för att hantera rum och rumstyper
             break;
         case "6":
+            // logik för att lämna en recension
+            break;
+        case "7":
             // logic to exit the system
             Console.WriteLine("Exiting the system. Goodbye!");
             return;
@@ -231,6 +236,35 @@ void PrintReceipt(int reservationId)
 }
     Console.WriteLine($"Total Price: ${reservation.TotalPrice:F2}");
     Console.WriteLine("-------------------------------");
+}
+
+// metod för att hämta alla reservationer
+// hämtar just nu bara reservationer och kundnamn, men tanken är att utöka till 
+// att hämta alla rum som är kopplade till en viss reservation
+void ViewReservations(ReservationService reservationService)
+{
+    var reservations = reservationService.GetAllReservations();
+    if (reservations.Count == 0)
+    {
+        Console.WriteLine("No reservations found.");
+        return;
+    }
+
+    Console.WriteLine("----- All Reservations -----");
+    foreach (var reservation in reservations)
+    {
+        var customer = customerService.GetCustomerById(reservation.CustomerId);
+        Console.WriteLine($"Reservation ID: {reservation.Id}");
+        Console.WriteLine($"Customer: {customer?.FirstName} {customer?.LastName}");
+        Console.WriteLine($"Number of Guests: {reservation.NumOfGuests}");
+        foreach (var reservationRoom in reservationService.GetReservationRooms(reservation.Id))
+        {
+            Console.WriteLine($"Arrival: {reservationRoom.ArrivalDate:d}");
+            Console.WriteLine($"Departure: {reservationRoom.DepartureDate:d}");
+        }
+        Console.WriteLine($"Total Price: ${reservation.TotalPrice:F2}");
+        Console.WriteLine("-------------------------------");
+    }    
 }
 
 
