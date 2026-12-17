@@ -53,7 +53,7 @@ while(true)
             // logik för att avboka
             break;
         case "5":
-            // logik för att hantera rum och rumstyper
+            ManageRoomsMenu(roomService);
             break;
         case "6":
             // logik för att lämna en recension
@@ -333,6 +333,7 @@ void CheckInAndOutMenu(ReservationService reservationService)
         Console.WriteLine("2. Check out");
         Console.WriteLine("3. Back to main menu");
         Console.Write("Choose an option: ");
+        Console.WriteLine();
         switch (Console.ReadKey(true).KeyChar.ToString())
         {
             case "1":
@@ -340,6 +341,33 @@ void CheckInAndOutMenu(ReservationService reservationService)
                 break;
             case "2":
                 CheckOutReservation(reservationService);
+                break;
+            case "3":
+                return;
+            default:
+                Console.WriteLine("Invalid option.");
+                break;
+        }
+    }
+}
+
+// metod för att hantera rum och rumstyper
+void ManageRoomsMenu(RoomService roomService)
+{
+    while (true)
+    {
+        Console.WriteLine("1. Add a new room");
+        Console.WriteLine("2. Add a new room type");
+        Console.WriteLine("3. Back to main menu");
+        Console.Write("Choose an option: ");
+        Console.WriteLine();
+        switch (Console.ReadKey(true).KeyChar.ToString())
+        {
+            case "1":
+                AddRoom(roomService);
+                break;
+            case "2":
+                AddRoomType(roomService);
                 break;
             case "3":
                 return;
