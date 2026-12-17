@@ -169,6 +169,13 @@ void CreateReservation(ReservationService reservationService, CustomerService cu
     {
         Console.Write("Enter the room number you want to reserve (0 to exit): ");
         var input = Console.ReadLine()?.Trim();
+
+        if (input == "0")
+        {
+            Console.WriteLine("Reservation process cancelled.");
+            return;
+        }
+          
         foreach (var room in availableRooms)
         {
             if (room.RoomNumber == input)
@@ -180,11 +187,6 @@ void CreateReservation(ReservationService reservationService, CustomerService cu
         if (selectedRoom == null)
         {
             Console.WriteLine("Invalid room number. Please try again.");
-        }
-        if (input == "0")
-        {
-            Console.WriteLine("Exiting room selection.");
-            return;
         }
     }
 
@@ -370,7 +372,8 @@ void ManageRoomsMenu(RoomService roomService)
         Console.WriteLine("1. Add a new room");
         Console.WriteLine("2. Add a new room type");
         Console.WriteLine("3. Update room type price");
-        Console.WriteLine("4. Back to main menu");
+        Console.WriteLine("4. Set room active/inactive");
+        Console.WriteLine("5. Back to main menu");
         Console.Write("Choose an option: ");
         Console.WriteLine();
         switch (Console.ReadKey(true).KeyChar.ToString())
@@ -385,6 +388,9 @@ void ManageRoomsMenu(RoomService roomService)
                 UpdateRoomTypePrice(roomService);
                 break;
             case "4":
+                SetRoomActive(roomService);
+                break;
+            case "5":
                 return;
             default:
                 Console.WriteLine("Invalid option.");
@@ -617,3 +623,35 @@ void GetAverageRating(ReviewService reviewService)
         Console.WriteLine("No reviews found.");
     }
 }   
+
+// metod för att ändra status på ett rum
+void SetRoomActive(RoomService roomService)
+{
+    Console.Write("Enter room ID: ");
+    if (!int.TryParse(Console.ReadLine(), out var roomId))
+    {
+        Console.WriteLine("Invalid room ID.");
+        return;
+    }
+
+    Console.Write("Set room as active? (y/n): ");
+    var isActive = Console.ReadLine()?.ToLower() == "y";
+
+    try
+    {
+        bool success = roomService.SetRoomActive(roomId, isActive);
+        if (success)
+        {
+            Console.WriteLine($"Room {(isActive ? "activated" : "deactivated")} successfully.");
+        }
+        else
+        {
+            Console.WriteLine("Failed to update room status.");
+        }
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+}
