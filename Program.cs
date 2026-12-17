@@ -160,11 +160,11 @@ void CreateReservation(ReservationService reservationService, CustomerService cu
     Console.WriteLine("Available rooms:");
     foreach (var room in availableRooms)
     {
-        Console.WriteLine($"Room {room.RoomNumber}, Floor {room.Floor}");
+        Console.WriteLine($"Room {room.RoomNumber}, Floor {room.Floor}, Type: {room.RoomTypeName}, Capacity: {room.RoomTypeCapacity}, Price per night: ${room.RoomTypePricePerNight:F2}");
     }
 
     // välja ett rum från listan med tillgängliga rum
-    Room? selectedRoom = null;
+    RoomDetails? selectedRoom = null;
     while (selectedRoom == null)
     {
         Console.Write("Enter the room number you want to reserve (0 to exit): ");
@@ -190,7 +190,7 @@ void CreateReservation(ReservationService reservationService, CustomerService cu
 
     Console.WriteLine($"Selected room(s): {selectedRoom.RoomNumber}, Floor: {selectedRoom.Floor}");
     // lista med valda rum, just nu bara ett rum, men tanken är att utöka till flera rum senare
-    List<int> roomIds = new List<int> { selectedRoom.Id };
+    List<int> roomIds = new List<int> { selectedRoom.RoomId };
 
     int reservationId;
     // skapa reservationen och returnera reservationId

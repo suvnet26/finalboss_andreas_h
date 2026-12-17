@@ -16,13 +16,21 @@ public class RoomRepository : IRoomRepository
     }
 
     // metod för att hämta tillgängliga rum
-    public List<Room> GetAvailableRooms(
+    public List<RoomDetails> GetAvailableRooms(
         DateOnly arrivalDate,
         DateOnly departureDate)
     {
         const string sql = """
-            SELECT r.Id, r.RoomNumber, r.Floor, r.IsActive, r.RoomTypeId
+            SELECT
+                r.Id AS RoomId,
+                r.RoomNumber,
+                r.Floor,
+                rt.Name AS RoomTypeName,
+                rt.Description AS RoomTypeDescription,
+                rt.Capacity AS RoomTypeCapacity,
+                rt.PricePerNight AS RoomTypePricePerNight
             FROM Room r
+            JOIN RoomType rt ON rt.Id = r.RoomTypeId
             WHERE r.IsActive = TRUE
               AND NOT EXISTS (
                   SELECT 1
@@ -33,9 +41,10 @@ public class RoomRepository : IRoomRepository
               );
             """;
 
+
         using var connection = new MySqlConnection(_connectionString);
 
-        return connection.Query<Room>(sql, new
+        return connection.Query<RoomDetails>(sql, new
         {
             ArrivalDate = arrivalDate.ToDateTime(TimeOnly.MinValue),
             DepartureDate = departureDate.ToDateTime(TimeOnly.MinValue)

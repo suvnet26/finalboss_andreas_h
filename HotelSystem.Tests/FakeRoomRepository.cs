@@ -13,7 +13,7 @@ public class FakeRoomRepository : IRoomRepository
         throw new NotImplementedException();
     }
 
-    public List<Room> GetAvailableRooms(DateOnly arrivalDate, DateOnly departureDate)
+    public List<RoomDetails> GetAvailableRooms(DateOnly arrivalDate, DateOnly departureDate)
     {
         throw new NotImplementedException();
     }

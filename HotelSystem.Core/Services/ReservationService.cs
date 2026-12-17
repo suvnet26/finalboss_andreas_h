@@ -56,7 +56,7 @@ public class ReservationService
     }
 
     // method to get all available rooms for the given dates
-    public List<Room> GetAvailableRooms(DateOnly arrival, DateOnly departure)
+    public List<RoomDetails> GetAvailableRooms(DateOnly arrival, DateOnly departure)
     {
         ValidateStayDates(arrival, departure);
     
