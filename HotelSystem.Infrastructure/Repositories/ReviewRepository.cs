@@ -28,8 +28,10 @@ public class ReviewRepository : IReviewRepository
             """;
 
         using var connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        connection.Execute(insertSql, review);
 
-        return connection.Execute(insertSql, review);
+        return connection.QuerySingle<int>("SELECT LAST_INSERT_ID();");
     }
 
     // metod för att hämta alla recensinoer
