@@ -5,6 +5,9 @@ namespace HotelSystem.Tests;
 
 public class FakeReservationRepository : IReservationRepository
 {
+
+    public Reservation? SavedReservation;
+
     public bool CheckInRoom(int reservationId, DateTime actualArriveDate)
     {
         throw new NotImplementedException();
@@ -17,7 +20,8 @@ public class FakeReservationRepository : IReservationRepository
 
     public int CreateReservation(Reservation reservation, IReadOnlyCollection<ReservationRoom> rooms)
     {
-        throw new NotImplementedException();
+        SavedReservation = reservation;
+        return 1; // 
     }
 
     public List<Reservation> GetAllReservations()
