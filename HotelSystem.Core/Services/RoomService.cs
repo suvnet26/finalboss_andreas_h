@@ -46,4 +46,35 @@ public class RoomService
 
         return _roomRepository.SetRoomActive(roomId, isActive);
     }
+
+    // metod för att lägga till rumstyp
+    public int AddRoomType(RoomType roomType)
+    {
+        if (roomType == null)
+        {
+            throw new ArgumentNullException("Room type cannot be null.");
+        }
+
+        if (string.IsNullOrWhiteSpace(roomType.Name))
+        {
+            throw new ArgumentException("Room type name cannot be empty.");
+        }
+
+        if (string.IsNullOrWhiteSpace(roomType.Description))
+        {
+            throw new ArgumentException("Room type description cannot be empty.");
+        }
+
+        if (roomType.Capacity <= 0)
+        {
+            throw new ArgumentException("Room type capacity must be a positive number.");
+        }
+
+        if (roomType.PricePerNight <= 0)
+        {
+            throw new ArgumentException("Room type price per night must be a positive number.");
+        }
+
+        return _roomRepository.AddRoomType(roomType);
+    }
 }

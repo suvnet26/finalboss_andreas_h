@@ -10,5 +10,6 @@ public interface IRoomRepository
     int GetRoomCapacity(int roomId);
     decimal GetPricePerNight(int roomId);
     Room GetRoomById(int roomId);
+    public int AddRoomType(RoomType roomType);
 
 }

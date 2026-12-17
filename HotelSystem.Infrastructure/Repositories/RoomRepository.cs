@@ -98,4 +98,17 @@ public class RoomRepository : IRoomRepository
         return connection.QuerySingle<Room>(sql, new { RoomId = roomId });
     }
 
+    // metod för att lägga till rumstyper
+    public int AddRoomType(RoomType roomType)
+    {
+        const string sql = """
+            INSERT INTO RoomType (Name, Capacity, PricePerNight)
+            VALUES (@Name, @Capacity, @PricePerNight);
+            SELECT LAST_INSERT_ID();
+            """;
+
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingle<int>(sql, roomType);
+    }
+
 }
