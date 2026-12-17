@@ -30,7 +30,7 @@ while(true)
         "Check in or check out a reservation",
         "Cancel a reservation",
         "Manage rooms and room types",
-        "Leave a review",
+        "Review Management",
         "Exit"
     };
 
@@ -58,7 +58,7 @@ while(true)
             ManageRoomsMenu(roomService);
             break;
         case "6":
-            // logik för att lämna en recension
+            ReviewMenu(reviewService);
             break;
         case "7":
             // logic to exit the system
@@ -385,6 +385,44 @@ void ManageRoomsMenu(RoomService roomService)
                 UpdateRoomTypePrice(roomService);
                 break;
             case "4":
+                return;
+            default:
+                Console.WriteLine("Invalid option.");
+                break;
+        }
+    }
+}
+
+// metod för recensionsmeny
+void ReviewMenu(ReviewService reviewService)
+{
+    while (true)
+    {
+        Console.WriteLine("1. View all reviews");
+        Console.WriteLine("2. View average rating");
+        Console.WriteLine("3. Back to main menu");
+        Console.Write("Choose an option: ");
+        Console.WriteLine();
+        switch (Console.ReadKey(true).KeyChar.ToString())
+        {
+            case "1":
+                var reviews = reviewService.GetAllReviews();
+                if (reviews.Count == 0)
+                {
+                    Console.WriteLine("No reviews found.");
+                }
+                else
+                {
+                    foreach (var review in reviews)
+                    {
+                        Console.WriteLine($"ReviewId: {review.Id}, Rating: {review.Rating}, Comment: {review.Comment}, Created At: {review.CreatedAt}");
+                    }
+                }
+                break;
+            case "2":
+                GetAverageRating(reviewService);
+                break;
+            case "3":
                 return;
             default:
                 Console.WriteLine("Invalid option.");
