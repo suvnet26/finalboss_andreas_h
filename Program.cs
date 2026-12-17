@@ -16,6 +16,7 @@ var customerRepository = new CustomerRepository(connectionString);
 var reservationRepository = new ReservationRepository(connectionString);
 var reservationService = new ReservationService(roomRepository, reservationRepository);
 var customerService = new CustomerService(customerRepository);
+var roomService = new RoomService(roomRepository);
 
 while(true)
 {
@@ -332,8 +333,7 @@ void CheckInAndOutMenu(ReservationService reservationService)
         Console.WriteLine("2. Check out");
         Console.WriteLine("3. Back to main menu");
         Console.Write("Choose an option: ");
-        var choice = Console.ReadLine();
-        switch (choice)
+        switch (Console.ReadKey(true).KeyChar.ToString())
         {
             case "1":
                 CheckInReservation(reservationService);
@@ -348,4 +348,41 @@ void CheckInAndOutMenu(ReservationService reservationService)
                 break;
         }
     }
+}
+
+// metod för att lägga till rum
+void AddRoom(RoomService roomService)
+{
+    Console.Write("Enter room number: ");
+    var roomNumber = Console.ReadLine();
+
+    if (!int.TryParse(roomNumber, out _))
+    {
+        Console.WriteLine("Room number must be a number.");
+        return;
+    }
+
+    Console.Write("Enter floor: ");
+    if (!int.TryParse(Console.ReadLine(), out var floor))
+    {
+        Console.WriteLine("Invalid floor.");
+        return;
+    }
+    Console.Write("Is the room active (y/n): ");
+    var isActive = Console.ReadLine()?.ToLower() == "y";
+    Console.Write("Enter room type ID: ");
+    if (!int.TryParse(Console.ReadLine(), out var roomTypeId))
+    {
+        Console.WriteLine("Invalid room type ID.");
+        return;
+    }
+
+    var room = new Room
+    {
+        RoomNumber = roomNumber,
+        Floor = floor,
+        IsActive = isActive,
+        RoomTypeId = roomTypeId
+    };
+    roomService.AddRoom(room);
 }
