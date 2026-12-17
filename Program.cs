@@ -370,6 +370,7 @@ void AddRoom(RoomService roomService)
     }
     Console.Write("Is the room active (y/n): ");
     var isActive = Console.ReadLine()?.ToLower() == "y";
+    
     Console.Write("Enter room type ID: ");
     if (!int.TryParse(Console.ReadLine(), out var roomTypeId))
     {
@@ -401,8 +402,22 @@ void AddRoomType(RoomService roomService)
 {
     Console.Write("Enter room type name: ");
     var name = Console.ReadLine();
+
+    if (string.IsNullOrWhiteSpace(name))
+    {
+        Console.WriteLine("Room type name cannot be empty.");
+        return;
+    }
+
     Console.Write("Enter room type description: ");
     var description = Console.ReadLine();
+
+    if (string.IsNullOrWhiteSpace(description))
+    {
+        Console.WriteLine("Room type description cannot be empty.");
+        return;
+    }
+
     Console.Write("Enter price per night: ");
     if (!decimal.TryParse(Console.ReadLine(), out var pricePerNight))
     {
