@@ -299,7 +299,7 @@ void CheckInReservation(ReservationService reservationService)
 }
 
 // metod för att checka ut en reservation
-void CheckOutReservation(ReservationService reservationService)
+void CheckOutReservation(ReservationService reservationService, ReviewService reviewService)
 {
     Console.Write("Enter the reservation ID to check out: ");
     if (!int.TryParse(Console.ReadLine(), out var reservationId))
@@ -308,21 +308,30 @@ void CheckOutReservation(ReservationService reservationService)
         return;
     }
 
+    bool success = false;
+
     try
     {
-        bool success = reservationService.CheckOutReservation(reservationId);
-        if (success)
-        {
-            Console.WriteLine("Check-out successful.");
-        }
-        else
-        {
-            Console.WriteLine("Check-out failed.");
-        }
+        success = reservationService.CheckOutReservation(reservationId);
     }
     catch (ArgumentException ex)
     {
         Console.WriteLine(ex.Message);
+    }
+
+    if (!success)
+    {
+        Console.WriteLine("Check-out failed.");
+        return;
+    }
+
+    Console.WriteLine("Check-out successful.");
+
+    Console.WriteLine("Would you like to leave a review for your stay? (y/n): ");
+    
+    if (Console.ReadLine()?.Trim().ToLower() == "y")
+    {
+        LeaveReview(reviewService, reservationId);
     }
 }
 
@@ -342,7 +351,7 @@ void CheckInAndOutMenu(ReservationService reservationService)
                 CheckInReservation(reservationService);
                 break;
             case "2":
-                CheckOutReservation(reservationService);
+                CheckOutReservation(reservationService, reviewService);
                 break;
             case "3":
                 return;
