@@ -102,8 +102,8 @@ public class RoomRepository : IRoomRepository
     public int AddRoomType(RoomType roomType)
     {
         const string sql = """
-            INSERT INTO RoomType (Name, Capacity, PricePerNight)
-            VALUES (@Name, @Capacity, @PricePerNight);
+            INSERT INTO RoomType (Name, Description, Capacity, PricePerNight)
+            VALUES (@Name, @Description, @Capacity, @PricePerNight);
             SELECT LAST_INSERT_ID();
             """;
 
