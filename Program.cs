@@ -557,3 +557,16 @@ void LeaveReview(ReviewService reviewService, int reservationId)
         return;
     }
 }
+
+void GetAverageRating(ReviewService reviewService)
+{
+    var averageRating = reviewService.GetAverageRating();
+    if (averageRating.HasValue)
+    {
+        Console.WriteLine($"Average rating: {averageRating.Value:F2}");
+    }
+    else
+    {
+        Console.WriteLine("No reviews found.");
+    }
+}   
