@@ -33,17 +33,17 @@ public class RoomService
             throw new ArgumentException("Room type ID must be a positive number.");
         }
 
-        if (room.IsActive != true && room.IsActive != false)
-        {
-            throw new ArgumentException("IsActive must be either true or false.");
-        }
-
         return _roomRepository.AddRoom(room);
     }
 
     // metod för att ändra status på ett rum (aktivt/inaktivt)
     public bool SetRoomActive(int roomId, bool isActive)
     {
+        if (roomId <= 0)
+        {
+            throw new ArgumentException("Room ID must be a positive number.");
+        }
+
         return _roomRepository.SetRoomActive(roomId, isActive);
     }
 }
