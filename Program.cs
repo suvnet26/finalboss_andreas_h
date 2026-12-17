@@ -426,6 +426,7 @@ void AddRoom(RoomService roomService)
 
 }
 
+// metod för att lägga till rumstyp
 void AddRoomType(RoomService roomService)
 {
     Console.Write("Enter room type name: ");

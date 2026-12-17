@@ -111,4 +111,15 @@ public class RoomRepository : IRoomRepository
         return connection.QuerySingle<int>(sql, roomType);
     }
 
+    // metod för att uppdatera priset per natt för en specifik rumstyp
+    public bool UpdateRoomTypePrice(int roomTypeId, decimal newPrice)
+    {
+        const string sql = "UPDATE RoomType SET PricePerNight = @NewPrice WHERE Id = @RoomTypeId;";
+
+        using var connection = new MySqlConnection(_connectionString);
+        int rowsAffected = connection.Execute(sql, new { RoomTypeId = roomTypeId, NewPrice = newPrice });
+
+        return rowsAffected > 0;
+    }
+
 }
