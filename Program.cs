@@ -14,9 +14,11 @@ var connectionString =
 var roomRepository = new RoomRepository(connectionString);
 var customerRepository = new CustomerRepository(connectionString);
 var reservationRepository = new ReservationRepository(connectionString);
+var reviewRepository = new ReviewRepository(connectionString);
 var reservationService = new ReservationService(roomRepository, reservationRepository);
 var customerService = new CustomerService(customerRepository);
 var roomService = new RoomService(roomRepository);
+var reviewService = new ReviewService(reviewRepository);
 
 while(true)
 {
@@ -523,6 +525,31 @@ void UpdateRoomTypePrice(RoomService roomService)
         {
             Console.WriteLine("Failed to update room type price.");
         }
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+}
+
+// metod för att lägga till en recension
+void LeaveReview(ReviewService reviewService, int reservationId)
+{
+    Console.Write("Enter rating (1-5): ");
+    if (!int.TryParse(Console.ReadLine(), out var rating) || rating < 1 || rating > 5)
+    {
+        Console.WriteLine("Invalid rating. Must be between 1 and 5.");
+        return;
+    }
+
+    Console.Write("Enter comment (optional): ");
+    var comment = Console.ReadLine();
+
+    try
+    {
+        int reviewId = reviewService.AddReview(rating, comment, reservationId);
+        Console.WriteLine($"Review added with ID: {reviewId}");
     }
     catch (ArgumentException ex)
     {
