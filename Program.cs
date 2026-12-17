@@ -339,7 +339,7 @@ void CheckInAndOutMenu(ReservationService reservationService)
                 CheckInReservation(reservationService);
                 break;
             case "2":
-                // Implement check out functionality
+                CheckOutReservation(reservationService);
                 break;
             case "3":
                 return;
