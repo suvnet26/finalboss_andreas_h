@@ -384,5 +384,54 @@ void AddRoom(RoomService roomService)
         IsActive = isActive,
         RoomTypeId = roomTypeId
     };
-    roomService.AddRoom(room);
+    try
+    {
+        int roomId = roomService.AddRoom(room);
+        Console.WriteLine($"Room added with ID: {roomId}");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+
+}
+
+void AddRoomType(RoomService roomService)
+{
+    Console.Write("Enter room type name: ");
+    var name = Console.ReadLine();
+    Console.Write("Enter room type description: ");
+    var description = Console.ReadLine();
+    Console.Write("Enter price per night: ");
+    if (!decimal.TryParse(Console.ReadLine(), out var pricePerNight))
+    {
+        Console.WriteLine("Invalid price.");
+        return;
+    }
+    Console.Write("Enter capacity: ");
+    if (!int.TryParse(Console.ReadLine(), out var capacity))
+    {
+        Console.WriteLine("Invalid capacity.");
+        return;
+    }
+
+    var roomType = new RoomType
+    {
+        Name = name,
+        Description = description,
+        PricePerNight = pricePerNight,
+        Capacity = capacity
+    };
+
+    try
+    {
+        int roomTypeId = roomService.AddRoomType(roomType);
+        Console.WriteLine($"Room type added with ID: {roomTypeId}");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
 }
