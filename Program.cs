@@ -46,7 +46,7 @@ while(true)
             ViewReservations(reservationService);
             break;
         case "3":
-            // logic to check in or check out a reservation
+            CheckInAndOutMenu(reservationService);
             break;
         case "4":
             // logik för att avboka
@@ -267,4 +267,85 @@ void ViewReservations(ReservationService reservationService)
     }    
 }
 
+// metod för att checka in en reservation
+void CheckInReservation(ReservationService reservationService)
+{
+    Console.Write("Enter the reservation ID to check in: ");
+    if (!int.TryParse(Console.ReadLine(), out var reservationId))
+    {
+        Console.WriteLine("Invalid reservation ID.");
+        return;
+    }
 
+    try
+    {
+        bool success = reservationService.CheckInReservation(reservationId);
+        if (success)
+        {
+            Console.WriteLine("Check-in successful.");
+        }
+        else
+        {
+            Console.WriteLine("Check-in failed.");
+        }
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+    }
+}
+
+// metod för att checka ut en reservation
+void CheckOutReservation(ReservationService reservationService)
+{
+    Console.Write("Enter the reservation ID to check out: ");
+    if (!int.TryParse(Console.ReadLine(), out var reservationId))
+    {
+        Console.WriteLine("Invalid reservation ID.");
+        return;
+    }
+
+    try
+    {
+        bool success = reservationService.CheckOutReservation(reservationId);
+        if (success)
+        {
+            Console.WriteLine("Check-out successful.");
+        }
+        else
+        {
+            Console.WriteLine("Check-out failed.");
+        }
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+    }
+}
+
+// metod för check in och ut meny
+void CheckInAndOutMenu(ReservationService reservationService)
+{
+    while (true)
+    {
+        Console.WriteLine("1. Check in");
+        Console.WriteLine("2. Check out");
+        Console.WriteLine("3. Back to main menu");
+        Console.Write("Choose an option: ");
+        var choice = Console.ReadLine();
+        switch (choice)
+        {
+            case "1":
+                CheckInReservation(reservationService);
+                break;
+            case "2":
+                // Implement check out functionality
+                break;
+            case "3":
+                return;
+            default:
+                Console.WriteLine("Invalid option.");
+                break;
+        }
+    }
+}
