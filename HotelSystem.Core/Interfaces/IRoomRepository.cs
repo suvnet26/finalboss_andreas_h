@@ -12,5 +12,6 @@ public interface IRoomRepository
     Room GetRoomById(int roomId);
     public int AddRoomType(RoomType roomType);
     bool UpdateRoomTypePrice(int roomTypeId, decimal newPrice);
+    decimal GetRoomTypePrice(int roomTypeId);
 
 }

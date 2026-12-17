@@ -93,4 +93,15 @@ public class RoomService
 
         return _roomRepository.UpdateRoomTypePrice(roomTypeId, newPrice);
     }
+
+    // metod för att hämta priset per natt för en rumstyp
+    public decimal GetRoomTypePrice(int roomTypeId)
+    {
+        if (roomTypeId <= 0)
+        {
+            throw new ArgumentException("Room type ID must be a positive number.");
+        }
+
+        return _roomRepository.GetRoomTypePrice(roomTypeId);
+    }
 }

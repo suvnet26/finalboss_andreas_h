@@ -122,4 +122,13 @@ public class RoomRepository : IRoomRepository
         return rowsAffected > 0;
     }
 
+    // metod för att hämta priset per natt för en specifik rumstyp
+    public decimal GetRoomTypePrice(int roomTypeId)
+    {
+        const string sql = "SELECT PricePerNight FROM RoomType WHERE Id = @RoomTypeId;";
+
+        using var connection = new MySqlConnection(_connectionString);
+        return connection.QuerySingle<decimal>(sql, new { RoomTypeId = roomTypeId });
+    }
+
 }

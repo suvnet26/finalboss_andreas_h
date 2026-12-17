@@ -358,7 +358,8 @@ void ManageRoomsMenu(RoomService roomService)
     {
         Console.WriteLine("1. Add a new room");
         Console.WriteLine("2. Add a new room type");
-        Console.WriteLine("3. Back to main menu");
+        Console.WriteLine("3. Update room type price");
+        Console.WriteLine("4. Back to main menu");
         Console.Write("Choose an option: ");
         Console.WriteLine();
         switch (Console.ReadKey(true).KeyChar.ToString())
@@ -370,6 +371,9 @@ void ManageRoomsMenu(RoomService roomService)
                 AddRoomType(roomService);
                 break;
             case "3":
+                UpdateRoomTypePrice(roomService);
+                break;
+            case "4":
                 return;
             default:
                 Console.WriteLine("Invalid option.");
@@ -472,6 +476,53 @@ void AddRoomType(RoomService roomService)
     {
         int roomTypeId = roomService.AddRoomType(roomType);
         Console.WriteLine($"Room type added with ID: {roomTypeId}");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+}
+
+// metod för att uppdatera priset per natt för en rumstyp
+void UpdateRoomTypePrice(RoomService roomService)
+{
+    Console.Write("Enter room type ID: ");
+    if (!int.TryParse(Console.ReadLine(), out var roomTypeId))
+    {
+        Console.WriteLine("Invalid room type ID.");
+        return;
+    }
+
+    try
+    {
+        decimal currentPrice = roomService.GetRoomTypePrice(roomTypeId);
+        Console.WriteLine($"Current price per night: ${currentPrice:F2}");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine(ex.Message);
+        return;
+    }
+
+    Console.Write("Enter new price per night: ");
+    if (!decimal.TryParse(Console.ReadLine(), out var newPrice))
+    {
+        Console.WriteLine("Invalid price.");
+        return;
+    }
+
+    try
+    {
+        bool success = roomService.UpdateRoomTypePrice(roomTypeId, newPrice);
+        if (success)
+        {
+            Console.WriteLine("Room type price updated successfully.");
+        }
+        else
+        {
+            Console.WriteLine("Failed to update room type price.");
+        }
     }
     catch (ArgumentException ex)
     {
