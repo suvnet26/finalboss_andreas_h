@@ -13,6 +13,31 @@ public class RoomService
     // metod för att lägga till nytt rum
     public int AddRoom(Room room)
     {
+        if (room == null)
+        {
+            throw new ArgumentNullException("Room cannot be null.");
+        }
+
+        if (string.IsNullOrWhiteSpace(room.RoomNumber))
+        {
+            throw new ArgumentException("Room number cannot be empty.");
+        }
+
+        if (room.Floor <= 0)
+        {
+            throw new ArgumentException("Floor number must be a positive number.");
+        }
+
+        if (room.RoomTypeId <= 0)
+        {
+            throw new ArgumentException("Room type ID must be a positive number.");
+        }
+
+        if (room.IsActive != true && room.IsActive != false)
+        {
+            throw new ArgumentException("IsActive must be either true or false.");
+        }
+
         return _roomRepository.AddRoom(room);
     }
 
