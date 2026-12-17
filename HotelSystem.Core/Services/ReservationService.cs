@@ -126,9 +126,16 @@ public class ReservationService
             if (reservationRoom.ArrivalDate > DateOnly.FromDateTime(DateTime.Now))
             {
                 throw new ArgumentException("Cannot check in before the arrival date.");
-            } else if (reservationRoom.DepartureDate < DateOnly.FromDateTime(DateTime.Now))
+            } 
+            
+            if (reservationRoom.DepartureDate < DateOnly.FromDateTime(DateTime.Now))
             {
                 throw new ArgumentException("Cannot check in after the departure date.");
+            }
+
+            if (reservationRoom.ActualArrivalDate != null)
+            {
+                throw new ArgumentException("Room has already been checked in.");
             }
         }
         return _reservationRepository.CheckInRoom(reservationId, DateTime.Now);
@@ -154,6 +161,12 @@ public class ReservationService
             {
                 throw new ArgumentException("Cannot check out after the departure date.");
             }
+
+            if (reservationRoom.ActualDepartureDate != null)
+            {
+                throw new ArgumentException("Room has already been checked out.");
+            }
+            
         }
         return _reservationRepository.CheckOutRoom(reservationId, DateTime.Now);
     }
